@@ -264,7 +264,7 @@ function About() {
             </a>
           </div>
           <p className="mt-6 text-xs text-foreground/45">
-            Initial consultation {PRICING[0]?.price} · {PRICING[0]?.minutes} minutes
+            Sessions from {PRICING[0]?.price} · {PRICING[0]?.minutes} minutes
           </p>
         </div>
       </section>
