@@ -19,7 +19,7 @@ export const Route = createFileRoute("/")({
       {
         property: "og:description",
         content:
-          "Compassionate, evidence-informed online psychological wellbeing consultations. Initial 30-minute consultation ₹350.",
+          "Compassionate, evidence-informed online psychological wellbeing consultations. Sessions from ₹750.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -131,14 +131,16 @@ function Index() {
               </p>
               <h3 className="mt-5 font-display text-xl font-medium">{p.name}</h3>
               <p className="mt-3 text-sm leading-relaxed text-foreground/65">
-                {p.minutes === 30
-                  ? "A gentle first conversation to understand what brings you here and find the right fit."
-                  : p.minutes === 45
-                    ? "A focused session with space to explore what's on your mind and build practical strategies."
-                    : "A longer, unhurried space for deeper work and harder conversations."}
+                {p.minutes === 45
+                  ? "A focused session with space to explore what's on your mind and build practical strategies."
+                  : p.minutes === 60
+                    ? "A full hour for deeper exploration, reflection, and tailored support."
+                    : "Comprehensive assessment and written report (1 hour and 30 minutes)."}
               </p>
               <p className="mt-6 font-display text-2xl font-medium">{p.price}</p>
-              <p className="text-xs text-foreground/45">{p.minutes} minutes · online</p>
+              <p className="text-xs text-foreground/45">
+                {p.minutes === 90 ? "1 hr 30 mins (90 min)" : `${p.minutes} minutes`} · online
+              </p>
             </div>
           ))}
         </div>
@@ -301,8 +303,11 @@ function Index() {
                   {PRICING.map((p) => (
                     <div key={p.minutes} className="flex items-baseline justify-between text-sm">
                       <span className="text-foreground/70">
-                        {p.minutes}-minute session
-                        {p.minutes === 30 ? " · first step" : ""}
+                        {p.minutes === 90
+                          ? "1 hr 30 min · report + assessment"
+                          : p.minutes === 60
+                            ? "1 hour session"
+                            : "45-minute session"}
                       </span>
                       <span className="font-display text-lg font-medium">{p.price}</span>
                     </div>
