@@ -9,7 +9,7 @@ export const Route = createFileRoute("/book")({
       {
         name: "description",
         content:
-          "Choose a service, pick a 30, 45 or 60-minute session, and select a date and time. Initial consultation ₹350.",
+          "Choose a service, pick a 45, 60 or 90-minute session, and select a date and time. Sessions from ₹750.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -51,19 +51,9 @@ const TIMES = [
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 
-const loadRazorpayScript = () => {
-  return new Promise((resolve) => {
-    const script = document.createElement("script");
-    script.src = "https://checkout.razorpay.com/v1/checkout.js";
-    script.onload = () => resolve(true);
-    script.onerror = () => resolve(false);
-    document.body.appendChild(script);
-  });
-};
-
 function Book() {
   const [service, setService] = useState(SERVICES[0]?.title ?? "");
-  const [minutes, setMinutes] = useState(30);
+  const [minutes, setMinutes] = useState(45);
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [name, setName] = useState("");
@@ -75,9 +65,14 @@ function Book() {
 
   const price = PRICING.find((p) => p.minutes === minutes)?.price ?? "";
 
-  const valid = name.trim() !== "" && email.trim() !== "" && date !== "" && time !== "";
+  const valid =
+    name.trim() !== "" &&
+    email.trim() !== "" &&
+    phone.trim() !== "" &&
+    date !== "" &&
+    time !== "";
 
-  const handleBookingAndPayment = async () => {
+  const handleBooking = async () => {
     if (!valid) return;
 
     setLoading(true);
@@ -92,94 +87,24 @@ function Book() {
           price,
           date,
           time,
-          name,
-          email,
-          phone,
-          note,
-          status: "Pending Payment",
+          name: name.trim(),
+          email: email.trim(),
+          phone: phone.trim(),
+          note: note.trim(),
+          status: "Pending",
         }),
       });
 
       const bookingData = await bookingRes.json();
       if (!bookingRes.ok || !bookingData.success) {
-        throw new Error(bookingData.error || "Failed to create booking");
+        throw new Error(bookingData.error || "Failed to submit booking request");
       }
 
-      const bookingId = bookingData.booking._id;
-
-      const scriptLoaded = await loadRazorpayScript();
-      if (!scriptLoaded) {
-        alert("Failed to load Razorpay SDK. Please check your internet connection.");
-        setLoading(false);
-        return;
-      }
-
-      const numericPrice = parseInt(price.replace(/[^0-9]/g, ""), 10) || 350;
-
-      const orderRes = await fetch(`${API_BASE_URL}/api/payments/create-order`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ amount: numericPrice, bookingId }),
-      });
-
-      const orderData = await orderRes.json();
-      if (!orderRes.ok || !orderData.success) {
-        throw new Error(orderData.error || "Failed to initialize payment order");
-      }
-
-      const options = {
-        key: import.meta.env.VITE_RAZORPAY_KEY_ID,
-        amount: orderData.order.amount,
-        currency: orderData.order.currency,
-        name: "Mindora Health",
-        description: `${service} (${minutes} mins session)`,
-        order_id: orderData.order.id,
-        handler: async function (response) {
-          try {
-            const verifyRes = await fetch(`${API_BASE_URL}/api/payments/verify`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                razorpay_order_id: response.razorpay_order_id,
-                razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_signature: response.razorpay_signature,
-                bookingId,
-              }),
-            });
-
-            const verifyData = await verifyRes.json();
-            if (verifyRes.ok && verifyData.success) {
-              setDone(true);
-            } else {
-              alert("Payment verification failed. Please contact support if money was deducted.");
-            }
-          } catch (err) {
-            console.error("Verification error:", err);
-            alert("Error verifying payment.");
-          } finally {
-            setLoading(false);
-          }
-        },
-        prefill: {
-          name,
-          email,
-          contact: phone,
-        },
-        theme: {
-          color: "#2e4a3b",
-        },
-        modal: {
-          ondismiss: function () {
-            setLoading(false);
-          },
-        },
-      };
-
-      const razorpayInstance = new window.Razorpay(options);
-      razorpayInstance.open();
+      setDone(true);
     } catch (err) {
-      console.error("Booking payment flow error:", err);
-      alert(err.message || "An unexpected error occurred during checkout.");
+      console.error("Booking error:", err);
+      alert(err.message || "An unexpected error occurred while submitting your booking request.");
+    } finally {
       setLoading(false);
     }
   };
@@ -192,17 +117,23 @@ function Book() {
             ✓
           </span>
           <h1 className="mt-6 font-display text-3xl font-medium tracking-tight">
-            Booking & Payment Confirmed, {name.split(" ")[0]}!
+            Booking Request Received, {name.split(" ")[0]}!
           </h1>
           <p className="mt-4 text-sm leading-relaxed text-foreground/70 text-pretty">
-            You've successfully booked a <span className="font-medium text-foreground">{minutes}-minute</span>{" "}
+            We've received your request for a{" "}
+            <span className="font-medium text-foreground">
+              {minutes === 90 ? "1 hour 30 minute (90-minute)" : `${minutes}-minute`}
+            </span>{" "}
             session for <span className="font-medium text-foreground">{service}</span> on{" "}
             <span className="font-medium text-foreground">{date}</span> at{" "}
-            <span className="font-medium text-foreground">{time}</span> ({price}). We'll send your meeting link to{" "}
-            <span className="font-medium text-foreground">{email}</span> shortly.
+            <span className="font-medium text-foreground">{time}</span> ({price}). Your booking is
+            currently <span className="font-medium text-foreground">pending admin review</span> —
+            we'll send your confirmation or update to{" "}
+            <span className="font-medium text-foreground">{email}</span> and WhatsApp (
+            <span className="font-medium text-foreground">{phone}</span>) once reviewed.
           </p>
           <p className="mt-4 text-xs leading-relaxed text-foreground/50">
-            Payment has been successfully processed. You can reschedule or cancel free of charge up to 24 hours before your session.
+            You can reschedule or cancel free of charge up to 24 hours before a confirmed session.
           </p>
           <div className="mt-8 flex justify-center">
             <Link
@@ -227,7 +158,8 @@ function Book() {
           Let's find a time that works for you.
         </h1>
         <p className="mt-4 max-w-[46ch] text-sm leading-relaxed text-foreground/65 text-pretty">
-          A simple four-step booking with secure online payment via UPI, Cards, or Net Banking.
+          A simple four-step request for your confidential online consultation. Confirmation is
+          sent after review.
         </p>
       </div>
 
@@ -275,7 +207,7 @@ function Book() {
               <div className="rounded-2xl border border-border bg-white/40 p-4 transition-colors peer-checked:border-primary peer-checked:bg-primary/10">
                 <p className="text-sm font-medium">{p.name}</p>
                 <p className="mt-1 text-xs text-foreground/50">
-                  {p.price} · {p.minutes} minutes
+                  {p.price} · {p.minutes === 90 ? "1 hr 30 mins (90 min)" : `${p.minutes} minutes`}
                 </p>
               </div>
             </label>
@@ -291,17 +223,20 @@ function Book() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label className="mb-1.5 block text-xs font-medium text-foreground/60">
-              Preferred date
+              Preferred date <span className="text-rose-500">*</span>
             </label>
             <input
               type="date"
+              required
               value={date}
               onChange={(e) => setDate(e.target.value)}
               className="w-full rounded-xl bg-white/60 px-4 py-3 text-sm ring-1 ring-black/5 focus:ring-2 focus:ring-primary/40 focus:outline-none"
             />
           </div>
           <div>
-            <span className="mb-1.5 block text-xs font-medium text-foreground/60">Preferred time</span>
+            <span className="mb-1.5 block text-xs font-medium text-foreground/60">
+              Preferred time <span className="text-rose-500">*</span>
+            </span>
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
               {TIMES.map((t) => (
                 <button
@@ -329,9 +264,12 @@ function Book() {
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-foreground/60">Your name</label>
+            <label className="mb-1.5 block text-xs font-medium text-foreground/60">
+              Your name <span className="text-rose-500">*</span>
+            </label>
             <input
               type="text"
+              required
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="How should I address you?"
@@ -339,9 +277,12 @@ function Book() {
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-foreground/60">Email</label>
+            <label className="mb-1.5 block text-xs font-medium text-foreground/60">
+              Email <span className="text-rose-500">*</span>
+            </label>
             <input
               type="email"
+              required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@email.com"
@@ -350,10 +291,11 @@ function Book() {
           </div>
           <div>
             <label className="mb-1.5 block text-xs font-medium text-foreground/60">
-              WhatsApp number (optional)
+              WhatsApp number <span className="text-rose-500">*</span>
             </label>
             <input
               type="tel"
+              required
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="For your reminder and meeting link"
@@ -377,25 +319,27 @@ function Book() {
         <div className="mt-10 rounded-2xl bg-secondary/60 p-6">
           <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
             <span className="text-foreground/70">
-              {service} · {minutes} minutes · {date || "pick a date"} {time && `· ${time}`}
+              {service} · {minutes === 90 ? "1 hr 30 mins (90 min)" : `${minutes} minutes`} ·{" "}
+              {date || "pick a date"} {time && `· ${time}`}
             </span>
             <span className="font-display text-xl font-medium">{price}</span>
           </div>
           <button
             type="button"
             disabled={!valid || loading}
-            onClick={handleBookingAndPayment}
+            onClick={handleBooking}
             className="mt-5 w-full rounded-full bg-moss py-3.5 text-sm font-medium text-cream ring-1 ring-moss/30 transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"
           >
-            {loading ? "Processing..." : `Pay ${price} & Book Session`}
+            {loading ? "Submitting Request..." : "Request Booking"}
           </button>
           <p className="mt-4 text-xs leading-relaxed text-foreground/55">
-            <span className="font-medium text-foreground/70">Payment:</span> Secure checkout via
-            UPI, credit/debit cards, or net banking via Razorpay. An email confirmation will follow upon successful payment.
+            <span className="font-medium text-foreground/70">Confirmation:</span> Bookings start as
+            pending and are confirmed or cancelled by the admin. You will receive an update by
+            email and WhatsApp once reviewed.
           </p>
           <p className="mt-2 text-xs leading-relaxed text-foreground/55">
-            <span className="font-medium text-foreground/70">Cancellation & refunds:</span> Free
-            rescheduling or cancellation up to 24 hours before your session.
+            <span className="font-medium text-foreground/70">Cancellation & rescheduling:</span> Free
+            rescheduling or cancellation up to 24 hours before a confirmed session.
           </p>
         </div>
       </div>
