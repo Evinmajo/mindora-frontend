@@ -185,8 +185,8 @@ function Feedback() {
                     onChange={(e) => setService(e.target.value)}
                     className="w-full rounded-xl bg-white/60 px-4 py-3 text-sm ring-1 ring-black/5 focus:ring-2 focus:ring-primary/40 focus:outline-none"
                   >
-                    <option value="Initial Consultation">Initial Consultation (30 mins)</option>
-                    <option value="Individual Session">Individual Session (45 / 60 mins)</option>
+                    <option value="Individual Session">Individual Session (45 mins / 1 hr)</option>
+                    <option value="Report + Assessment">Report + Assessment (1 hr 30 mins)</option>
                     <option value="Learning Difficulties Support">Learning Difficulties Support</option>
                     <option value="General Enquiry / Website">General Enquiry / Website</option>
                   </select>
