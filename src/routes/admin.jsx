@@ -86,7 +86,7 @@ function AdminDashboard() {
     setSelectedBooking(booking);
     setTargetStatus(status);
     setMeetLink(booking.meetLink || "https://meet.google.com/jkg-zoat-kzz");
-    
+
     setCustomNote(
       status === "Confirmed"
         ? "We are looking forward to our session! Please use the Google Meet link below at your scheduled time."
@@ -200,7 +200,9 @@ function AdminDashboard() {
             <button
               onClick={() => setActiveTab("bookings")}
               className={`rounded-full px-4 py-2 text-xs font-medium transition-colors ${
-                activeTab === "bookings" ? "bg-moss text-cream" : "text-foreground/70 hover:text-foreground"
+                activeTab === "bookings"
+                  ? "bg-moss text-cream"
+                  : "text-foreground/70 hover:text-foreground"
               }`}
             >
               Bookings ({bookings.length})
@@ -208,7 +210,9 @@ function AdminDashboard() {
             <button
               onClick={() => setActiveTab("feedback")}
               className={`rounded-full px-4 py-2 text-xs font-medium transition-colors ${
-                activeTab === "feedback" ? "bg-moss text-cream" : "text-foreground/70 hover:text-foreground"
+                activeTab === "feedback"
+                  ? "bg-moss text-cream"
+                  : "text-foreground/70 hover:text-foreground"
               }`}
             >
               Feedback ({feedbackList.length})
@@ -233,7 +237,7 @@ function AdminDashboard() {
         <>
           {/* FILTER TABS */}
           <div className="mb-6 flex gap-2 overflow-x-auto pb-2">
-            {["All", "Pending Payment", "Pending", "Confirmed", "Cancelled"].map((tab) => (
+            {["All", "Pending", "Confirmed", "Cancelled"].map((tab) => (
               <button
                 key={tab}
                 onClick={() => setFilter(tab)}
@@ -267,7 +271,6 @@ function AdminDashboard() {
                     <th className="pb-3">Service Details</th>
                     <th className="pb-3">Date & Time</th>
                     <th className="pb-3">Contact</th>
-                    <th className="pb-3">Payment Info</th>
                     <th className="pb-3">Status</th>
                     <th className="pb-3 text-right">Actions</th>
                   </tr>
@@ -286,7 +289,8 @@ function AdminDashboard() {
                       <td className="py-4">
                         {item.service}
                         <span className="block text-xs text-foreground/50">
-                          {item.minutes} mins · {item.price}
+                          {item.minutes === 90 ? "1 hr 30 mins (90 min)" : `${item.minutes} mins`} ·{" "}
+                          {item.price}
                         </span>
                       </td>
                       <td className="py-4 whitespace-nowrap">
@@ -296,13 +300,6 @@ function AdminDashboard() {
                       <td className="py-4 text-xs">
                         <div>{item.email}</div>
                         <div className="text-foreground/50">{item.phone || "No phone"}</div>
-                      </td>
-                      <td className="py-4 text-xs font-mono">
-                        {item.paymentId ? (
-                          <span className="text-emerald-700">{item.paymentId}</span>
-                        ) : (
-                          <span className="text-foreground/40">Unpaid</span>
-                        )}
                       </td>
                       <td className="py-4">
                         <span
@@ -324,14 +321,18 @@ function AdminDashboard() {
                             onClick={() => openActionModal(item, "Confirmed")}
                             className="rounded-full bg-moss px-3 py-1 text-xs text-cream hover:opacity-90 disabled:opacity-40"
                           >
-                            {updatingId === item._id && targetStatus === "Confirmed" ? "..." : "Confirm"}
+                            {updatingId === item._id && targetStatus === "Confirmed"
+                              ? "..."
+                              : "Confirm"}
                           </button>
                           <button
                             disabled={updatingId === item._id || item.status === "Cancelled"}
                             onClick={() => openActionModal(item, "Cancelled")}
                             className="rounded-full border border-border px-3 py-1 text-xs hover:bg-secondary disabled:opacity-40"
                           >
-                            {updatingId === item._id && targetStatus === "Cancelled" ? "..." : "Cancel"}
+                            {updatingId === item._id && targetStatus === "Cancelled"
+                              ? "..."
+                              : "Cancel"}
                           </button>
                           <button
                             onClick={() => handleDelete(item._id)}
@@ -359,7 +360,9 @@ function AdminDashboard() {
             </div>
           ) : feedbackList.length === 0 ? (
             <div className="rounded-3xl bg-white/45 p-12 text-center ring-1 ring-black/5 backdrop-blur-xl">
-              <p className="text-sm text-foreground/60">No feedback submissions found in the database.</p>
+              <p className="text-sm text-foreground/60">
+                No feedback submissions found in the database.
+              </p>
             </div>
           ) : (
             <div className="overflow-x-auto rounded-3xl bg-white/45 p-6 ring-1 ring-black/5 backdrop-blur-xl">
@@ -388,9 +391,13 @@ function AdminDashboard() {
                       </td>
                       <td className="py-4 text-xs">
                         {fb.allowPublic ? (
-                          <span className="text-emerald-700 bg-emerald-50 px-2 py-1 rounded-full">Allowed</span>
+                          <span className="text-emerald-700 bg-emerald-50 px-2 py-1 rounded-full">
+                            Allowed
+                          </span>
                         ) : (
-                          <span className="text-amber-700 bg-amber-50 px-2 py-1 rounded-full">Private</span>
+                          <span className="text-amber-700 bg-amber-50 px-2 py-1 rounded-full">
+                            Private
+                          </span>
                         )}
                       </td>
                       <td className="py-4 text-right whitespace-nowrap">
