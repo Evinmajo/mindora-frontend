@@ -15,7 +15,7 @@ export const Route = createFileRoute("/services")({
       { property: "og:title", content: "Our Services — Mindora Psychology Consultancy" },
       {
         property: "og:description",
-        content: "A calmer mind starts with the right support. Online sessions from ₹350.",
+        content: "A calmer mind starts with the right support. Online sessions from ₹750.",
       },
     ],
   }),
@@ -92,7 +92,7 @@ function Services() {
                 <p className="font-display text-3xl font-medium">{p.price}</p>
                 <p className="mt-1 text-sm text-foreground/70">{p.name}</p>
                 <p className="mt-3 text-xs text-foreground/45">
-                  {p.minutes} minutes · confidential online session
+                  {p.minutes === 90 ? "1 hr 30 mins (90 min)" : `${p.minutes} minutes`} · confidential online session
                 </p>
               </div>
             ))}
