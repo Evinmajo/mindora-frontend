@@ -53,9 +53,9 @@ export const SERVICES = [
 ];
 
 export const PRICING = [
-  { minutes: 30, price: "₹350", name: "Initial consultation" },
-  { minutes: 45, price: "₹500", name: "Focused session" },
-  { minutes: 60, price: "₹750", name: "Extended session" },
+  { minutes: 45, price: "₹750", name: "Focused session" },
+  { minutes: 60, price: "₹1,000", name: "Extended session" },
+  { minutes: 90, price: "₹1,300", name: "Report + Assessment" },
 ];
 
 export const AREAS_OF_INTEREST = [
